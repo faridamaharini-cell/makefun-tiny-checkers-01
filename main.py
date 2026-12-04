@@ -2,7 +2,7 @@ import json,os,sys,urllib.request
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit()
 M=[];W=[]
 for i in range(64):
- r=i//8+1;f=i%8;M.append(6*(r-1)+min(f,7-f,2)+(8 if r==1 else 0));W.append(2*(3.5-abs(f-3.5))+2*(3.5-abs(r-4.5)))
+ r=i//8+1;f=i%8;M.append(6*(r-1)+min(f,7-f,2)+(8 if r==1 else 0)+(25 if r==7 else 0));W.append(14-2*abs(f-3.5)-2*abs(r-4.5))
 def E(b):
  t=0
  for i,p in enumerate(b):
