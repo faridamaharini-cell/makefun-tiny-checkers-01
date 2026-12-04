@@ -43,7 +43,7 @@ def A(b,m):
 def Z(b,m,t):
  p,v=t;b[m[0][-1]]='.';b[m[0][0]]=p
  for j,c in zip(m[1],v):b[j]=c
-F=10**6;Y=900000;B=20000;N=0;T={};K=[[0,0] for _ in range(64)]
+F=10**6;Y=900000;B=12000;N=0;T={};K=[[0,0] for _ in range(64)]
 class O(Exception):pass
 def V(b,s,d,a,e,y):
  global N;N+=1
