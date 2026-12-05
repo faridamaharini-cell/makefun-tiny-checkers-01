@@ -1,39 +1,44 @@
-import json,os,sys,urllib.request
+import json,os,sys
+from urllib.request import*
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit()
-M=[];W=[]
+M=[];W=[];J=[];L=[];A=[0,0,2,4,7,11,16,0];D={'b':'w','w':'b'}
 for i in range(64):
- r=i//8+1;f=i%8;M.append(6*(r-1)+min(f,7-f,2)+(8 if r==1 else 0)+(25 if r==7 else 0));W.append(14-2*abs(f-3.5)-2*abs(r-4.5))
+ r=i//8+1;f=i%8;M.append(A[r-1]+3*(2<r<7>1<f<6)-(f%7==0)+(r==1)*(4*(f>0)+4*(f in(2,6))));W.append(3*(min(f,7-f)+min(r-1,8-r))-6)
+ a=[];b=[]
+ for d in(7,9,-7,-9):
+  j=i+d
+  if j>>6==0 and abs(j%8-f)==1:
+   b.append((j,d>0));e=j+d
+   if e>>6==0 and abs(e%8-f)==2:a.append((j,e,d>0))
+ J.append(tuple(a));L.append(tuple(b))
 def E(b):
- t=0
+ t=0;n=0
  for i,p in enumerate(b):
+  if p!='.':n+=1
   if p=='b':t+=100+M[i]
-  elif p=='B':t+=300+W[i]
+  elif p=='B':t+=130+W[i]
   elif p=='w':t-=100+M[63-i]
-  elif p=='W':t-=300+W[63-i]
- return t
+  elif p=='W':t-=130+W[63-i]
+ return t+(t*(24-n))//96
 def H(b,s,p,c,o):
  q=b[p[-1]];k=q.isupper();f=0
- for d in(7,9,-7,-9):
-  j=p[-1]+d;e=j+d
-  if 0<=e<64 and abs(e%8-p[-1]%8)==2 and b[j]!='.' and (b[j] in 'bB')!=(s=='b') and b[e]=='.' and (k or (s=='b')==(d>0)):
+ for j,e,w in J[p[-1]]:
+  if (k or w==(s=='b')) and b[j]!='.' and (b[j] in 'bB')!=(s=='b') and b[e]=='.':
    f=1;v=b[j];b[e]=q;b[p[-1]]='.';b[j]='.'
-   w=(not k) and ((s=='b' and e>=56) or (s=='w' and e<8))
-   if w:b[e]=q.upper();o.append((tuple(p+[e]),tuple(c+[j]),1))
+   n=(not k) and (e>=56 if s=='b' else e<8)
+   if n:b[e]=q.upper();o.append((tuple(p+[e]),tuple(c+[j]),1))
    else:H(b,s,p+[e],c+[j],o)
    b[p[-1]]=q;b[e]='.';b[j]=v
  if not f and len(p)>1:o.append((tuple(p),tuple(c),0))
 def G(b,s):
- c=[]
- for i,p in enumerate(b):
-  if p!='.' and (p in 'bB')==(s=='b'):H(b,s,[i],[],c)
+ c=[];u=[i for i,p in enumerate(b) if p!='.' and (p in 'bB')==(s=='b')]
+ for i in u:H(b,s,[i],[],c)
  if c:return c
  o=[]
- for i,p in enumerate(b):
-  if p!='.' and (p in 'bB')==(s=='b'):
-   k=p.isupper()
-   for d in(7,9,-7,-9):
-    j=i+d
-    if 0<=j<64 and abs(j%8-i%8)==1 and b[j]=='.' and (k or (s=='b')==(d>0)):o.append(((i,j),(),(not k) and ((s=='b' and j>=56) or (s=='w' and j<8))))
+ for i in u:
+  k=b[i].isupper()
+  for j,w in L[i]:
+   if b[j]=='.' and (k or w==(s=='b')):o.append(((i,j),(),(not k) and (j>=56 if s=='b' else j<8)))
  return o
 def A(b,m):
  p=b[m[0][0]];v=[]
@@ -43,12 +48,12 @@ def A(b,m):
 def Z(b,m,t):
  p,v=t;b[m[0][-1]]='.';b[m[0][0]]=p
  for j,c in zip(m[1],v):b[j]=c
-F=10**6;Y=900000;B=12000;N=0;T={};K=[[0,0] for _ in range(64)]
+F=10**6;Y=900000;B=20000;N=0;T={};K=[[0,0] for _ in range(64)]
 class O(Exception):pass
 def V(b,s,d,a,e,y):
  global N;N+=1
  if N>B:raise O
- o='w' if s=='b' else 'b';k=''.join(b)+s;g=T.get(k);t=0
+ o=D[s];k=''.join(b)+s;g=T.get(k);t=0
  if g and g[0]>=d:
   _,f,q,t=g
   if f==0:return q
@@ -62,7 +67,7 @@ def V(b,s,d,a,e,y):
   v=0
   if z==t:v+=10000
   if z in K[y]:v+=500
-  if z[1]:v+=100+sum(300 if b[j].isupper() else 100 for j in z[1])
+  if z[1]:v+=100+sum(130 if b[j].isupper() else 100 for j in z[1])
   if z[2]:v+=400
   return -v
  m.sort(key=r)
@@ -80,27 +85,27 @@ def V(b,s,d,a,e,y):
 def Q(b,s,a,e,y):
  global N;N+=1
  if N>B:raise O
- o='w' if s=='b' else 'b';m=G(b,s)
+ o=D[s];m=G(b,s)
  if not m:return -Y+y
  v=E(b);z=v if s=='b' else -v
  if z>=e:return z
  if z>a:a=z
  c=[x for x in m if x[1]]
  if not c:return z
- c.sort(key=lambda x:-sum(300 if b[j].isupper() else 100 for j in x[1]))
+ c.sort(key=lambda x:-sum(130 if b[j].isupper() else 100 for j in x[1]))
  for x in c:
   h=A(b,x);q=-Q(b,o,-e,-a,y+1);Z(b,x,h)
   if q>=e:return q
   if q>a:a=q
  return a
-def S(m):return ''.join('abcdefgh'[i%8]+str(i//8+1) for i in m[0])
+def S(m):return ''.join(chr(97+i%8)+str(i//8+1) for i in m[0])
 def R(v,b,s):
  p=[]
  for i in range(0,len(v),2):p.append((int(v[i+1])-1)*8+'abcdefgh'.index(v[i]))
  q=[]
  for x,y in zip(p,p[1:]):
   if abs(y-x)>9:q.append((x+y)//2)
- z=b[p[0]];w=(not z.isupper()) and ((s=='b' and p[-1]>=56) or (s=='w' and p[-1]<8))
+ z=b[p[0]];w=(not z.isupper()) and (p[-1]>=56 if s=='b' else p[-1]<8)
  return (tuple(p),tuple(q),w)
 def X(p):
  b=['.']*64
@@ -108,16 +113,16 @@ def X(p):
   r=i//4+1;f=(i%4)*2+(r%2==0);b[(r-1)*8+f]=c
  return b
 def P(t,y):
- q=urllib.request.Request(U+t,data=json.dumps(y).encode(),headers={"content-type":"application/json"})
- with urllib.request.urlopen(q,timeout=9) as r:return json.load(r)
+ q=Request(U+t,json.dumps(y).encode(),{"content-type":"application/json"})
+ with urlopen(q,timeout=9) as r:return json.load(r)
 def C(b,s,l):
  global N
  if len(l)==1:return l[0]
- o='w' if s=='b' else 'b';m=[R(v,b,s) for v in l];n=m[0];N=0
+ o=D[s];m=[R(v,b,s) for v in l];n=m[0];N=0
  for d in range(1,13):
   try:
-   a=-F;u=n
-   for z in sorted(m,key=lambda z:0 if z==n else 1):
+   a=-F;u=n;m.sort(key=lambda z:z!=n)
+   for z in m:
     h=A(b,z);q=-V(b,o,d-1,-F,-a,1);Z(b,z,h)
     if q>a:a=q;u=z
    n=u
